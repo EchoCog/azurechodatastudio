@@ -124,7 +124,11 @@ export class ECANAttentionHeatmapView extends ZoneCogCanvasView {
 
 		const wrapper = append(container, $('.zonecog-view.zonecog-heatmap-view'));
 		this._canvas = append(wrapper, $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.heatmapCanvasAria', 'ECAN attention heatmap visualization'));
 		this._statsEl = append(wrapper, $('.zonecog-heatmap-stats'));
+		this._statsEl.setAttribute('role', 'status');
+		this._statsEl.setAttribute('aria-live', 'polite');
 
 		this._register(this.visualizationService.attachRenderer(animations => {
 			if (!this.isBodyVisible()) {
@@ -288,6 +292,8 @@ export class MembraneTriadDiagramView extends ZoneCogCanvasView {
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 		this._canvas = append(append(container, $('.zonecog-view.zonecog-membrane-diagram')), $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.membraneCanvasAria', 'Membrane triad health diagram'));
 
 		this._register(this.visualizationService.attachRenderer(() => {
 			if (!this.isBodyVisible()) {
@@ -444,6 +450,8 @@ export class DTESNReservoirAnimationView extends ZoneCogCanvasView {
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 		this._canvas = append(append(container, $('.zonecog-view.zonecog-reservoir-view')), $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.reservoirCanvasAria', 'DTESN reservoir activation and convergence visualization'));
 
 		this._register(this.visualizationService.attachRenderer(() => {
 			if (!this.isBodyVisible()) {
@@ -579,6 +587,8 @@ export class AAROrchestrationGraphView extends ZoneCogCanvasView {
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 		this._canvas = append(append(container, $('.zonecog-view.zonecog-aar-graph')), $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.aarGraphCanvasAria', 'AAR agent orchestration graph'));
 
 		this._register(this.visualizationService.attachRenderer(() => {
 			if (!this.isBodyVisible()) {

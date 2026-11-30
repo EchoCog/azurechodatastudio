@@ -78,6 +78,8 @@ export class DTESNNetworkView extends ViewPane {
 		}
 
 		clearNode(this._networkSection);
+		this._networkSection.setAttribute('role', 'status');
+		this._networkSection.setAttribute('aria-label', localize('zonecog.dtesnStatsAria', 'DTESN network statistics'));
 
 		const state = this.dtesnService.getState();
 		const config = this.dtesnService.getConfig();
@@ -108,6 +110,8 @@ export class DTESNNetworkView extends ViewPane {
 		}
 
 		clearNode(this._layerVisualization);
+		this._layerVisualization.setAttribute('role', 'list');
+		this._layerVisualization.setAttribute('aria-label', localize('zonecog.dtesnLayersAria', 'DTESN network layers'));
 
 		const config = this.dtesnService.getConfig();
 
@@ -116,6 +120,7 @@ export class DTESNNetworkView extends ViewPane {
 			const spectralRadius = this.dtesnService.getLayerSpectralRadius(i);
 
 			const layerEl = append(this._layerVisualization, $('.zonecog-dtesn-layer'));
+			layerEl.setAttribute('role', 'listitem');
 
 			// Layer header
 			const header = append(layerEl, $('.zonecog-dtesn-layer-header'));
@@ -214,6 +219,8 @@ export class AAROrchestrationView extends ViewPane {
 		}
 
 		clearNode(this._arenaSection);
+		this._arenaSection.setAttribute('role', 'status');
+		this._arenaSection.setAttribute('aria-label', localize('zonecog.aarArenaStatsAria', 'AAR arena statistics'));
 
 		const arenaState = this.aarService.getArenaState();
 
@@ -242,6 +249,8 @@ export class AAROrchestrationView extends ViewPane {
 		}
 
 		clearNode(this._agentList);
+		this._agentList.setAttribute('role', 'list');
+		this._agentList.setAttribute('aria-label', localize('zonecog.aarAgentListAria', 'Registered AAR agents'));
 
 		const agents = this.aarService.getAllAgents();
 
@@ -253,6 +262,8 @@ export class AAROrchestrationView extends ViewPane {
 
 		for (const agent of agents) {
 			const agentEl = append(this._agentList, $('.zonecog-aar-agent'));
+			agentEl.setAttribute('role', 'listitem');
+			agentEl.setAttribute('aria-label', `${agent.name}, ${agent.role}, ${agent.active ? 'active' : 'inactive'}`);
 			agentEl.classList.add(agent.active ? 'active' : 'inactive');
 
 			// Agent icon based on role
@@ -364,6 +375,8 @@ export class CognitiveWorkflowsView extends ViewPane {
 		}
 
 		clearNode(this._workflowList);
+		this._workflowList.setAttribute('role', 'list');
+		this._workflowList.setAttribute('aria-label', localize('zonecog.workflowListAria', 'Registered cognitive workflows'));
 
 		const workflows = this.workflowService.getWorkflows();
 
@@ -380,6 +393,8 @@ export class CognitiveWorkflowsView extends ViewPane {
 
 	private _createWorkflowItem(container: HTMLElement, workflow: RegisteredWorkflow): void {
 		const item = append(container, $('.zonecog-workflow-item'));
+		item.setAttribute('role', 'listitem');
+		item.setAttribute('aria-label', `${workflow.definition.name}, ${workflow.enabled ? 'enabled' : 'disabled'}`);
 		item.classList.add(workflow.enabled ? 'enabled' : 'disabled');
 
 		// Status indicator
@@ -411,6 +426,8 @@ export class CognitiveWorkflowsView extends ViewPane {
 		}
 
 		clearNode(this._historySection);
+		this._historySection.setAttribute('role', 'list');
+		this._historySection.setAttribute('aria-label', localize('zonecog.executionHistoryAria', 'Recent workflow executions'));
 
 		const history = this.workflowService.getExecutionHistory(undefined, 5);
 		const active = this.workflowService.getActiveExecutions();

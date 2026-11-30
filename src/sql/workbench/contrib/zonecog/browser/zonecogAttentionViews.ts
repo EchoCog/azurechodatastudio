@@ -78,11 +78,14 @@ export class ECANAttentionView extends ViewPane {
 		}
 
 		clearNode(this._statsSection);
+		this._statsSection.setAttribute('role', 'status');
+		this._statsSection.setAttribute('aria-label', localize('zonecog.ecanStatsAria', 'ECAN attention statistics'));
 
 		const state = this.ecanService.getState();
 
 		// Total nodes tracked
 		const totalCard = append(this._statsSection, $('.zonecog-stat-card'));
+		totalCard.setAttribute('aria-label', `${localize('zonecog.nodesTracked', 'Tracked Nodes')}: ${state.totalNodes}`);
 		append(totalCard, $('.zonecog-stat-label')).textContent = localize('zonecog.nodesTracked', 'Tracked Nodes');
 		append(totalCard, $('.zonecog-stat-value')).textContent = String(state.totalNodes);
 
@@ -110,6 +113,8 @@ export class ECANAttentionView extends ViewPane {
 		}
 
 		clearNode(this._attentionBars);
+		this._attentionBars.setAttribute('role', 'list');
+		this._attentionBars.setAttribute('aria-label', localize('zonecog.attentionBarsAria', 'Top nodes by attention value'));
 
 		// Get top nodes by attention
 		const topNodes = this.ecanService.getTopByAttention(10);
@@ -125,6 +130,8 @@ export class ECANAttentionView extends ViewPane {
 
 		for (const node of topNodes) {
 			const barContainer = append(this._attentionBars, $('.zonecog-attention-bar'));
+			barContainer.setAttribute('role', 'listitem');
+			barContainer.setAttribute('aria-label', `${node.nodeId}: ${node.attentionValue.toFixed(2)}`);
 
 			// Label
 			const label = append(barContainer, $('.zonecog-attention-label'));
@@ -199,6 +206,8 @@ export class WorkingMemoryView extends ViewPane {
 		}
 
 		clearNode(this._memoryList);
+		this._memoryList.setAttribute('role', 'list');
+		this._memoryList.setAttribute('aria-label', localize('zonecog.workingMemoryListAria', 'Working memory items'));
 
 		const items = this.workspaceService.getWorkingMemory();
 
@@ -215,6 +224,8 @@ export class WorkingMemoryView extends ViewPane {
 
 	private _createMemoryItem(container: HTMLElement, item: WorkingMemoryItem): void {
 		const itemEl = append(container, $('.zonecog-memory-item'));
+		itemEl.setAttribute('role', 'listitem');
+		itemEl.setAttribute('aria-label', `${item.type}: ${item.content.length > 50 ? item.content.substring(0, 47) + '...' : item.content}`);
 
 		// Type icon
 		const typeIcon = append(itemEl, $('.zonecog-memory-icon'));
