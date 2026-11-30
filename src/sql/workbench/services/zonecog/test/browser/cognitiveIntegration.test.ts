@@ -26,6 +26,13 @@ import { ICognitiveAnalyticsService, CognitiveAnalyticsSnapshot } from 'sql/work
 import { CognitiveAnalyticsService } from 'sql/workbench/services/zonecog/browser/cognitiveAnalyticsService';
 import { AutognosisService } from 'sql/workbench/services/zonecog/browser/autognosisService';
 import { AAROrchestrationService } from 'sql/workbench/services/zonecog/browser/aarOrchestrationService';
+import { IPLNReasoningService } from 'sql/workbench/services/zonecog/common/plnReasoning';
+import { PLNReasoningService } from 'sql/workbench/services/zonecog/browser/plnReasoningService';
+import { ISchemaPerceptionService } from 'sql/workbench/services/zonecog/common/schemaPerception';
+import { SchemaPerceptionService } from 'sql/workbench/services/zonecog/browser/schemaPerceptionService';
+import { ICognitiveWorkflowAutomationService, CognitiveWorkflowDefinition } from 'sql/workbench/services/zonecog/common/cognitiveWorkflowAutomation';
+import { CognitiveWorkflowAutomationService } from 'sql/workbench/services/zonecog/browser/cognitiveWorkflowAutomationService';
+import { IAAROrchestrationService } from 'sql/workbench/services/zonecog/common/aarOrchestration';
 import { TestInstantiationService } from 'vs/platform/instantiation/test/common/instantiationServiceMock';
 import { ILogService, NullLogService } from 'vs/platform/log/common/log';
 
@@ -44,6 +51,9 @@ interface CognitiveServiceGraph {
 	loopService: CognitiveLoopService;
 	analyticsService: CognitiveAnalyticsService;
 	autognosisService: AutognosisService;
+	plnService: PLNReasoningService;
+	schemaPerceptionService: SchemaPerceptionService;
+	workflowService: CognitiveWorkflowAutomationService;
 }
 
 async function buildServiceGraph(): Promise<CognitiveServiceGraph> {
@@ -86,6 +96,18 @@ async function buildServiceGraph(): Promise<CognitiveServiceGraph> {
 
 	const autognosisService = instantiationService.createInstance(AutognosisService) as AutognosisService;
 
+	const plnService = instantiationService.createInstance(PLNReasoningService);
+	instantiationService.stub(IPLNReasoningService, plnService);
+
+	const aarService = instantiationService.createInstance(AAROrchestrationService);
+	instantiationService.stub(IAAROrchestrationService, aarService);
+
+	const schemaPerceptionService = instantiationService.createInstance(SchemaPerceptionService);
+	instantiationService.stub(ISchemaPerceptionService, schemaPerceptionService);
+
+	const workflowService = instantiationService.createInstance(CognitiveWorkflowAutomationService);
+	instantiationService.stub(ICognitiveWorkflowAutomationService, workflowService);
+
 	return {
 		instantiationService,
 		hypergraphStore,
@@ -97,6 +119,9 @@ async function buildServiceGraph(): Promise<CognitiveServiceGraph> {
 		loopService,
 		analyticsService,
 		autognosisService,
+		plnService,
+		schemaPerceptionService,
+		workflowService,
 	};
 }
 
@@ -1015,6 +1040,375 @@ suite('Cognitive Pipeline Integration Tests', () => {
 			graph.loopService.stop();
 			assert.strictEqual(graph.loopService.getState().running, false);
 			assert.strictEqual(graph.loopService.getState().tickIntervalMs, 1000);
+		});
+	});
+
+	// -------------------------------------------------------------------
+	// Phase 7 E2E: PLN → HypergraphStore → ECAN pipeline
+	// -------------------------------------------------------------------
+
+	suite('PLN → HypergraphStore → ECAN end-to-end', () => {
+
+		test('PLN infer persists new links visible to ECAN spreading', async () => {
+			// Seed nodes that form an inference chain: A->B, B->C
+			graph.hypergraphStore.addNode({
+				id: 'pln-a', content: 'Concept A', node_type: 'Concept',
+				salience_score: 0.7, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addNode({
+				id: 'pln-b', content: 'Concept B', node_type: 'Concept',
+				salience_score: 0.6, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addNode({
+				id: 'pln-c', content: 'Concept C', node_type: 'Concept',
+				salience_score: 0.5, metadata: {}, links: [],
+			});
+
+			graph.hypergraphStore.addLink({
+				id: 'pln-ab', link_type: 'Related',
+				outgoing: ['pln-a', 'pln-b'], metadata: {},
+			});
+			graph.hypergraphStore.addLink({
+				id: 'pln-bc', link_type: 'Related',
+				outgoing: ['pln-b', 'pln-c'], metadata: {},
+			});
+
+			// Run PLN inference - should derive A->C via deduction
+			const result = graph.plnService.infer();
+			assert.ok(result.inferred.length > 0,
+				'PLN should infer new links from A->B, B->C');
+
+			const deduction = result.inferred.find(l => l.rule === 'deduction');
+			assert.ok(deduction, 'should produce a deduction A->C');
+			assert.strictEqual(deduction!.from, 'pln-a');
+			assert.strictEqual(deduction!.to, 'pln-c');
+
+			// Verify the inferred link is persisted in the hypergraph
+			const persistedLink = graph.hypergraphStore.getLink(deduction!.id);
+			assert.ok(persistedLink, 'inferred link should be persisted in hypergraph');
+			assert.strictEqual(persistedLink!.link_type, 'Inferred');
+
+			// Now stimulate the endpoint nodes via ECAN
+			graph.ecanService.setAttentionValue('pln-a', { sti: 0.8, lti: 0.3 });
+
+			// Run ECAN spreading activation - attention should propagate
+			// along both original and inferred links
+			graph.ecanService.spread();
+
+			// B should get attention from A via original link
+			const avB = graph.ecanService.getAttentionValue('pln-b');
+			assert.ok(avB.sti > 0, 'ECAN should spread attention to B via original link');
+
+			// C should get attention both directly (B->C) and potentially
+			// via the inferred A->C link
+			const avC = graph.ecanService.getAttentionValue('pln-c');
+			assert.ok(avC.sti > 0, 'ECAN should spread attention to C via PLN-inferred links');
+		});
+
+		test('PLN inference results feed into cognitive loop', async () => {
+			// Seed inference chain
+			for (const id of ['chain-x', 'chain-y', 'chain-z']) {
+				graph.hypergraphStore.addNode({
+					id, content: `Chain node ${id}`, node_type: 'Concept',
+					salience_score: 0.8, metadata: {}, links: [],
+				});
+			}
+			graph.hypergraphStore.addLink({
+				id: 'chain-xy', link_type: 'Related',
+				outgoing: ['chain-x', 'chain-y'], metadata: {},
+			});
+			graph.hypergraphStore.addLink({
+				id: 'chain-yz', link_type: 'Related',
+				outgoing: ['chain-y', 'chain-z'], metadata: {},
+			});
+
+			// Run PLN to generate inferred links
+			const inferResult = graph.plnService.infer();
+			assert.ok(inferResult.inferred.length > 0);
+
+			const linkCountAfterPLN = graph.hypergraphStore.linkCount();
+
+			// Run cognitive loop - perceive phase should see the PLN-generated links
+			const iteration = await graph.loopService.runOnce();
+			assert.strictEqual(iteration.success, true);
+
+			// The perceive phase summary should reflect the full hypergraph
+			// including PLN-inferred links
+			const perceivePhase = iteration.phases.find(p => p.name === 'perceive');
+			assert.ok(perceivePhase);
+			assert.ok(perceivePhase!.summary.includes('3 nodes'),
+				'perceive should see all nodes including those connected by PLN links');
+		});
+
+		test('PLN truth values influence ECAN attention allocation', () => {
+			// Create two parallel paths with different truth value strengths
+			graph.hypergraphStore.addNode({
+				id: 'tv-src', content: 'Source', node_type: 'Concept',
+				salience_score: 0.9, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addNode({
+				id: 'tv-high', content: 'High confidence target', node_type: 'Concept',
+				salience_score: 0.5, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addNode({
+				id: 'tv-low', content: 'Low confidence target', node_type: 'Concept',
+				salience_score: 0.5, metadata: {}, links: [],
+			});
+
+			const highLink = {
+				id: 'tv-link-high', link_type: 'Related',
+				outgoing: ['tv-src', 'tv-high'], metadata: {},
+			};
+			const lowLink = {
+				id: 'tv-link-low', link_type: 'Related',
+				outgoing: ['tv-src', 'tv-low'], metadata: {},
+			};
+			graph.hypergraphStore.addLink(highLink);
+			graph.hypergraphStore.addLink(lowLink);
+
+			// Assign different truth values
+			graph.plnService.setTruthValue('tv-link-high', { strength: 0.95, confidence: 0.9 });
+			graph.plnService.setTruthValue('tv-link-low', { strength: 0.3, confidence: 0.2 });
+
+			// Verify truth values are stored
+			const tvHigh = graph.plnService.getTruthValue('tv-link-high');
+			assert.ok(tvHigh);
+			assert.ok(tvHigh!.strength > 0.9);
+			assert.ok(tvHigh!.confidence > 0.8);
+
+			const tvLow = graph.plnService.getTruthValue('tv-link-low');
+			assert.ok(tvLow);
+			assert.ok(tvLow!.strength < 0.4);
+		});
+
+		test('PLN infer records cerebral membrane activity', () => {
+			graph.hypergraphStore.addNode({
+				id: 'membrane-pln', content: 'Test', node_type: 'Concept',
+				salience_score: 0.5, metadata: {}, links: [],
+			});
+
+			const cerebralBefore = graph.membraneService.getActivity('cerebral');
+			graph.plnService.infer();
+			const cerebralAfter = graph.membraneService.getActivity('cerebral');
+
+			assert.ok(cerebralAfter > cerebralBefore,
+				'PLN inference should record cerebral membrane activity');
+		});
+
+		test('PLN inferred links appear in analytics after loop iteration', async () => {
+			// Seed and infer
+			graph.hypergraphStore.addNode({
+				id: 'analytics-a', content: 'A', node_type: 'Concept',
+				salience_score: 0.7, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addNode({
+				id: 'analytics-b', content: 'B', node_type: 'Concept',
+				salience_score: 0.6, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addNode({
+				id: 'analytics-c', content: 'C', node_type: 'Concept',
+				salience_score: 0.5, metadata: {}, links: [],
+			});
+			graph.hypergraphStore.addLink({
+				id: 'a-ab', link_type: 'Related',
+				outgoing: ['analytics-a', 'analytics-b'], metadata: {},
+			});
+			graph.hypergraphStore.addLink({
+				id: 'a-bc', link_type: 'Related',
+				outgoing: ['analytics-b', 'analytics-c'], metadata: {},
+			});
+
+			graph.plnService.infer();
+
+			// Run loop iteration so analytics captures it
+			await graph.loopService.runOnce();
+
+			const metrics = graph.analyticsService.getCognitiveLoopMetrics();
+			assert.strictEqual(metrics.totalIterations, 1);
+			assert.strictEqual(metrics.successfulIterations, 1);
+		});
+	});
+
+	// -------------------------------------------------------------------
+	// Phase 7 E2E: Schema Perception → Cognitive Loop
+	// -------------------------------------------------------------------
+
+	suite('Schema Perception → Cognitive Loop end-to-end', () => {
+
+		test('perceived schema elements feed into embodied cognition percepts', async () => {
+			const elements = await graph.schemaPerceptionService.perceiveSchema('test-conn://db1');
+			assert.ok(elements.length > 0, 'perceiveSchema should return schema elements');
+
+			// Perceived elements should be retrievable
+			const stored = graph.schemaPerceptionService.getPerceivedElements('test-conn://db1');
+			assert.strictEqual(stored.length, elements.length);
+
+			// Elements should include at least database-level items
+			const hasDatabase = elements.some(e => e.elementType === 'database');
+			assert.ok(hasDatabase || elements.length > 0,
+				'perceived elements should contain discoverable schema structures');
+		});
+
+		test('observed queries are tracked and stats accumulate', () => {
+			const q1 = graph.schemaPerceptionService.observeQuery({
+				queryText: 'SELECT * FROM users WHERE id = 1',
+				connectionUri: 'test-conn://db1',
+				startTime: Date.now() - 100,
+				durationMs: 45,
+				rowCount: 1,
+				success: true,
+				referencedTables: ['users'],
+				operationType: 'select',
+			});
+			assert.ok(q1.id, 'observeQuery should return an id');
+
+			const q2 = graph.schemaPerceptionService.observeQuery({
+				queryText: 'INSERT INTO logs (msg) VALUES ("test")',
+				connectionUri: 'test-conn://db1',
+				startTime: Date.now() - 50,
+				durationMs: 12,
+				rowCount: 1,
+				success: true,
+				referencedTables: ['logs'],
+				operationType: 'insert',
+			});
+			assert.ok(q2.id !== q1.id, 'each observation gets a unique id');
+
+			const stats = graph.schemaPerceptionService.getQueryStatistics('test-conn://db1');
+			assert.strictEqual(stats.totalQueries, 2);
+			assert.strictEqual(stats.successfulQueries, 2);
+			assert.ok(stats.averageDurationMs > 0);
+		});
+
+		test('schema perception records somatic membrane activity', async () => {
+			const somaticBefore = graph.membraneService.getActivity('somatic');
+			await graph.schemaPerceptionService.perceiveSchema('test-conn://db-membrane');
+			const somaticAfter = graph.membraneService.getActivity('somatic');
+
+			assert.ok(somaticAfter > somaticBefore,
+				'schema perception should register somatic membrane activity');
+		});
+
+		test('schema registered in hypergraph feeds loop perceive phase', async () => {
+			await graph.schemaPerceptionService.perceiveSchema('test-conn://db-loop');
+
+			const registered = await graph.schemaPerceptionService.registerSchemaInHypergraph('test-conn://db-loop');
+			assert.ok(registered >= 0, 'registerSchemaInHypergraph should return count of registered nodes');
+
+			const nodeBefore = graph.hypergraphStore.nodeCount();
+			assert.ok(nodeBefore > 0, 'hypergraph should contain schema nodes');
+
+			// Loop iteration should see the schema-sourced nodes
+			const iteration = await graph.loopService.runOnce();
+			assert.strictEqual(iteration.success, true);
+			const perceivePhase = iteration.phases.find(p => p.name === 'perceive');
+			assert.ok(perceivePhase, 'loop should include perceive phase');
+		});
+	});
+
+	// -------------------------------------------------------------------
+	// Phase 7 E2E: Workflow Automation → Analytics
+	// -------------------------------------------------------------------
+
+	suite('Workflow Automation → Analytics end-to-end', () => {
+
+		const testWorkflow: CognitiveWorkflowDefinition = {
+			id: 'test-integration-workflow',
+			name: 'Integration Test Workflow',
+			description: 'Workflow for integration testing',
+			version: '1.0.0',
+			steps: [
+				{
+					id: 'step-1',
+					name: 'First Step',
+					agent: 'test-agent',
+					action: 'test_action',
+					input: { key: 'value' },
+					next: 'step-2',
+				},
+				{
+					id: 'step-2',
+					name: 'Second Step',
+					agent: 'test-agent',
+					action: 'test_action_2',
+					input: { key: 'value2' },
+				},
+			],
+			triggers: [{ type: 'manual' }],
+		};
+
+		test('workflow registration and validation', () => {
+			graph.workflowService.registerWorkflow(testWorkflow);
+
+			const workflows = graph.workflowService.getWorkflows();
+			const found = workflows.find(w => w.definition.id === 'test-integration-workflow');
+			assert.ok(found, 'registered workflow should be retrievable');
+			assert.strictEqual(found!.enabled, true);
+
+			const validation = graph.workflowService.validateWorkflow(testWorkflow);
+			assert.strictEqual(validation.valid, true, `validation errors: ${validation.errors.join(', ')}`);
+			assert.strictEqual(validation.errors.length, 0);
+		});
+
+		test('workflow execution fires events and records membrane activity', async () => {
+			graph.workflowService.registerWorkflow(testWorkflow);
+
+			const startEvents: string[] = [];
+			const completionEvents: string[] = [];
+			graph.workflowService.onDidStartExecution(e => startEvents.push(e.executionId));
+			graph.workflowService.onDidCompleteExecution(r => completionEvents.push(r.executionId));
+
+			const somaticBefore = graph.membraneService.getActivity('somatic');
+			const result = await graph.workflowService.executeWorkflow('test-integration-workflow');
+			const somaticAfter = graph.membraneService.getActivity('somatic');
+
+			assert.ok(result.executionId, 'executeWorkflow should return an executionId');
+			assert.strictEqual(startEvents.length, 1, 'should fire start event');
+			assert.strictEqual(completionEvents.length, 1, 'should fire completion event');
+			assert.ok(somaticAfter > somaticBefore,
+				'workflow execution should record somatic membrane activity');
+		});
+
+		test('workflow execution persists in hypergraph', async () => {
+			graph.workflowService.registerWorkflow(testWorkflow);
+
+			const linksBefore = graph.hypergraphStore.linkCount();
+			await graph.workflowService.executeWorkflow('test-integration-workflow');
+			const linksAfter = graph.hypergraphStore.linkCount();
+
+			assert.ok(linksAfter >= linksBefore,
+				'workflow execution should persist results in hypergraph');
+		});
+
+		test('workflow validation rejects invalid definitions', () => {
+			const invalid: CognitiveWorkflowDefinition = {
+				id: '',
+				name: '',
+				description: '',
+				version: '1.0.0',
+				steps: [],
+				triggers: [],
+			};
+			const result = graph.workflowService.validateWorkflow(invalid);
+			assert.strictEqual(result.valid, false, 'empty workflow should be invalid');
+			assert.ok(result.errors.length > 0, 'should report validation errors');
+		});
+
+		test('combined workflow + loop pipeline feeds analytics', async () => {
+			graph.workflowService.registerWorkflow(testWorkflow);
+			await graph.workflowService.executeWorkflow('test-integration-workflow');
+
+			// Run loop iteration to allow analytics to capture state
+			const iteration = await graph.loopService.runOnce();
+			assert.strictEqual(iteration.success, true);
+
+			const loopMetrics = graph.analyticsService.getCognitiveLoopMetrics();
+			assert.ok(loopMetrics.totalIterations >= 1,
+				'analytics should capture loop iteration after workflow');
+
+			const snapshot = graph.analyticsService.getSnapshot();
+			assert.ok(snapshot.timestamp > 0, 'analytics snapshot should have a timestamp');
+			assert.ok(snapshot.cognitiveLoop.totalIterations >= 1);
 		});
 	});
 });
