@@ -49,16 +49,26 @@ export class DTESNNetworkView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.dtesnNetworkView', 'DTESN Neural Network'));
 
 		// Network Stats Section
 		const statsSection = append(this._container, $('.zonecog-section'));
+		statsSection.setAttribute('role', 'group');
+		statsSection.setAttribute('aria-label', localize('zonecog.dtesnNetworkStats', 'Network statistics'));
 		append(statsSection, $('.zonecog-section-header')).textContent = localize('zonecog.dtesnNetwork', 'DTESN Network');
 		this._networkSection = append(statsSection, $('.zonecog-dtesn-stats'));
+		this._networkSection.setAttribute('role', 'status');
+		this._networkSection.setAttribute('aria-live', 'polite');
 
 		// Layer Visualization Section
 		const layerSection = append(this._container, $('.zonecog-section'));
+		layerSection.setAttribute('role', 'group');
+		layerSection.setAttribute('aria-label', localize('zonecog.dtesnLayerViz', 'Network layer visualization'));
 		append(layerSection, $('.zonecog-section-header')).textContent = localize('zonecog.dtesnLayers', 'Network Layers');
 		this._layerVisualization = append(layerSection, $('.zonecog-dtesn-layers'));
+		this._layerVisualization.setAttribute('role', 'list');
+		this._layerVisualization.setAttribute('aria-label', localize('zonecog.dtesnLayerList', 'DTESN layers'));
 
 		// Subscribe to DTESN changes
 		this._register(this.dtesnService.onDidTick(() => this._refresh()));

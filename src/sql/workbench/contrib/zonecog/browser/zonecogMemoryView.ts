@@ -63,14 +63,25 @@ export class MemoryExplorerView extends ViewPane {
 		super.renderBody(container);
 
 		const view = append(container, $('.zonecog-view'));
+		view.setAttribute('role', 'region');
+		view.setAttribute('aria-label', localize('zonecog.memoryExplorer', 'Memory Explorer'));
 
 		this._episodicSection = append(view, $('.zonecog-section'));
+		this._episodicSection.setAttribute('role', 'region');
+		this._episodicSection.setAttribute('aria-label', localize('zonecog.episodicMemoryRegion', 'Episodic Memory'));
+		this._episodicSection.setAttribute('aria-live', 'polite');
 		append(this._episodicSection, $('.zonecog-section-header')).textContent = localize('zonecog.episodicMemory', 'Episodic Memory');
 
 		this._tasksSection = append(view, $('.zonecog-section'));
+		this._tasksSection.setAttribute('role', 'region');
+		this._tasksSection.setAttribute('aria-label', localize('zonecog.taskContextsRegion', 'Task Contexts'));
+		this._tasksSection.setAttribute('aria-live', 'polite');
 		append(this._tasksSection, $('.zonecog-section-header')).textContent = localize('zonecog.taskContexts', 'Task Contexts');
 
 		this._declarativeSection = append(view, $('.zonecog-section'));
+		this._declarativeSection.setAttribute('role', 'region');
+		this._declarativeSection.setAttribute('aria-label', localize('zonecog.declarativeMemoryRegion', 'Declarative Memory'));
+		this._declarativeSection.setAttribute('aria-live', 'polite');
 		append(this._declarativeSection, $('.zonecog-section-header')).textContent = localize('zonecog.declarativeMemory', 'Declarative Memory');
 
 		const declarativeScheduler = this._register(new RunOnceScheduler(() => this._refreshDeclarative(), REFRESH_DELAY_MS));
@@ -96,8 +107,13 @@ export class MemoryExplorerView extends ViewPane {
 			return;
 		}
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
+		list.setAttribute('aria-label', localize('zonecog.episodeList', 'Episodic memory entries'));
 		for (const episode of episodes) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.setAttribute('tabindex', '0');
+			item.setAttribute('aria-label', localize('zonecog.episodeItem', 'Episode: {0}, salience {1}%', episode.title, Math.round(episode.salience * 100)));
 			append(item, $('.zonecog-wm-category')).textContent = localize('zonecog.episode', 'Episode');
 			const content = append(item, $('.zonecog-wm-content'));
 			content.textContent = episode.title;
@@ -119,8 +135,13 @@ export class MemoryExplorerView extends ViewPane {
 			return;
 		}
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
+		list.setAttribute('aria-label', localize('zonecog.taskList', 'Task context entries'));
 		for (const task of tasks) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.setAttribute('tabindex', '0');
+			item.setAttribute('aria-label', localize('zonecog.taskItem', '{0}: {1}', task.active ? 'Active task' : 'Task', task.description));
 			const badge = append(item, $('.zonecog-wm-category'));
 			badge.textContent = task.active
 				? localize('zonecog.activeTask', 'Active')
@@ -148,9 +169,14 @@ export class MemoryExplorerView extends ViewPane {
 		}
 		const total = this.hypergraphStore.nodeCount();
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
+		list.setAttribute('aria-label', localize('zonecog.declarativeList', 'Declarative knowledge node types'));
 		const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, MAX_NODE_TYPES);
 		for (const [type, count] of top) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.setAttribute('tabindex', '0');
+			item.setAttribute('aria-label', localize('zonecog.nodeTypeItem', '{0}: {1} nodes, {2}%', type, count, Math.round((count / Math.max(1, total)) * 100)));
 			append(item, $('.zonecog-wm-category')).textContent = type;
 			append(item, $('.zonecog-wm-content')).textContent = localize('zonecog.nodeTypeCount', '{0} nodes', count);
 			append(item, $('.zonecog-wm-relevance')).textContent = `${Math.round((count / Math.max(1, total)) * 100)}%`;
