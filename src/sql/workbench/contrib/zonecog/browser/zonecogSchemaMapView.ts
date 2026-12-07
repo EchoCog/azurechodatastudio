@@ -63,6 +63,8 @@ export class SchemaCognitionMapView extends ViewPane {
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.schemaCognitionMap', 'Schema-to-Cognition Map'));
 
 		const scheduler = this._register(new RunOnceScheduler(() => this._refresh(), REFRESH_DELAY_MS));
 		this._register(this.schemaPerception.onDidPerceiveSchema(() => scheduler.schedule()));
@@ -105,6 +107,8 @@ export class SchemaCognitionMapView extends ViewPane {
 			const changes = this.schemaEvolution.getChangeHistory(connectionUri);
 			const decisions = this.provenanceService.getAuditTrail({ limit: 50 });
 			const list = append(section, $('.zonecog-wm-list'));
+			list.setAttribute('role', 'list');
+			list.setAttribute('aria-label', localize('zonecog.schemaTableList', 'Tables for {0}', connectionUri));
 			for (const table of tables) {
 				const cognitionCount = nodeContents.reduce((acc, content) => acc + (content.includes(table.name) ? 1 : 0), 0);
 				const changeCount = changes.reduce((acc, change) => acc + (change.elementId === table.id ? 1 : 0), 0);
@@ -114,6 +118,8 @@ export class SchemaCognitionMapView extends ViewPane {
 					acc + (d.summary.includes(table.name) || d.rationale?.includes(table.name) ? 1 : 0), 0);
 
 				const item = append(list, $('.zonecog-wm-item'));
+				item.setAttribute('role', 'listitem');
+				item.setAttribute('aria-label', localize('zonecog.schemaTableItem', 'Table {0}, {1} nodes, {2} changes, {3} decisions', table.qualifiedName, cognitionCount, changeCount, provenanceCount));
 				append(item, $('.zonecog-wm-category')).textContent = localize('zonecog.tableBadge', 'Table');
 				const content = append(item, $('.zonecog-wm-content'));
 				content.textContent = table.qualifiedName;
