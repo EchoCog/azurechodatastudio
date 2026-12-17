@@ -73,11 +73,18 @@ export class ThinkingProcessView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.thinkingProcess', 'Thinking process'));
 
 		this._liveSection = append(this._container, $('.zonecog-section'));
 		append(this._liveSection, $('.zonecog-section-header')).textContent = localize('zonecog.liveThinking', 'Live Thinking');
 		this._livePhaseList = append(this._liveSection, $('.zonecog-thinking-phases'));
+		this._livePhaseList.setAttribute('role', 'log');
+		this._livePhaseList.setAttribute('aria-live', 'polite');
+		this._livePhaseList.setAttribute('aria-label', localize('zonecog.thinkingPhases', 'Thinking phases'));
 		this._liveResponse = append(this._liveSection, $('.zonecog-thinking-response'));
+		this._liveResponse.setAttribute('role', 'status');
+		this._liveResponse.setAttribute('aria-live', 'polite');
 
 		this._recentSection = append(this._container, $('.zonecog-section'));
 		append(this._recentSection, $('.zonecog-section-header')).textContent = localize('zonecog.recentQueries', 'Recent Queries');
@@ -123,6 +130,8 @@ export class ThinkingProcessView extends ViewPane {
 		this._currentPhases.push(phase);
 
 		const card = append(this._livePhaseList, $('.zonecog-thinking-phase'));
+		card.setAttribute('role', 'article');
+		card.setAttribute('aria-label', phase.name);
 		const header = append(card, $('.zonecog-thinking-phase-header'));
 		append(header, $('.zonecog-thinking-phase-name')).textContent = `${this._currentPhases.length}. ${phase.name}`;
 		append(header, $('.zonecog-thinking-phase-duration')).textContent = localize('zonecog.phaseDuration', '{0}ms', phase.durationMs);
@@ -172,6 +181,8 @@ export class ThinkingProcessView extends ViewPane {
 			return;
 		}
 		clearNode(this._recentList);
+		this._recentList.setAttribute('role', 'list');
+		this._recentList.setAttribute('aria-label', localize('zonecog.recentQueriesList', 'Recent queries'));
 		if (this._recentQueries.length === 0) {
 			append(this._recentList, $('.zonecog-thinking-idle')).textContent =
 				localize('zonecog.noRecentQueries', 'No queries processed yet this session.');
@@ -179,6 +190,7 @@ export class ThinkingProcessView extends ViewPane {
 		}
 		for (const entry of this._recentQueries) {
 			const item = append(this._recentList, $('.zonecog-thinking-recent-item'));
+			item.setAttribute('role', 'listitem');
 			const meta = append(item, $('.zonecog-thinking-recent-meta'));
 			meta.textContent = localize('zonecog.recentQueryMeta', '{0} / {1} · {2} phases · {3}ms · confidence {4}%',
 				entry.complexity, entry.depth, entry.phaseCount, entry.processingTimeMs, Math.round(entry.confidence * 100));

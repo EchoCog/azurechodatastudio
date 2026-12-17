@@ -75,6 +75,8 @@ export class ZoneCogNotebookRendererContribution extends Disposable implements e
 
 		const wrapper = append(container, $('div.zonecog-notebook-snapshot'));
 		wrapper.style.position = 'relative';
+		wrapper.setAttribute('role', 'img');
+		wrapper.setAttribute('aria-label', localize('zonecog.notebookSnapshotAria', 'Hypergraph snapshot: {0} nodes, {1} links', snapshot.nodes.length, snapshot.links?.length ?? 0));
 
 		const header = append(wrapper, $('div.zonecog-notebook-snapshot-header'));
 		header.textContent = localize(
@@ -93,6 +95,7 @@ export class ZoneCogNotebookRendererContribution extends Disposable implements e
 		canvas.height = CANVAS_HEIGHT;
 		canvas.style.border = '1px solid rgba(128,128,128,0.3)';
 		canvas.style.borderRadius = '4px';
+		canvas.setAttribute('aria-hidden', 'true');
 
 		this._renderSnapshot(canvas, snapshot);
 

@@ -123,8 +123,17 @@ export class ECANAttentionHeatmapView extends ZoneCogCanvasView {
 		this.membraneService.recordActivity('somatic');
 
 		const wrapper = append(container, $('.zonecog-view.zonecog-heatmap-view'));
+		wrapper.setAttribute('role', 'region');
+		wrapper.setAttribute('aria-label', localize('zonecog.ecanHeatmap.region', 'ECAN Attention Heatmap visualization'));
+
 		this._canvas = append(wrapper, $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.ecanHeatmap.canvas', 'ECAN attention heatmap showing node salience as heat overlay'));
+
 		this._statsEl = append(wrapper, $('.zonecog-heatmap-stats'));
+		this._statsEl.setAttribute('role', 'status');
+		this._statsEl.setAttribute('aria-live', 'polite');
+		this._statsEl.setAttribute('aria-label', localize('zonecog.ecanHeatmap.stats', 'ECAN attention statistics'));
 
 		this._register(this.visualizationService.attachRenderer(animations => {
 			if (!this.isBodyVisible()) {
@@ -287,7 +296,13 @@ export class MembraneTriadDiagramView extends ZoneCogCanvasView {
 
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
-		this._canvas = append(append(container, $('.zonecog-view.zonecog-membrane-diagram')), $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		const wrapper = append(container, $('.zonecog-view.zonecog-membrane-diagram'));
+		wrapper.setAttribute('role', 'region');
+		wrapper.setAttribute('aria-label', localize('zonecog.membraneDiagram.region', 'Membrane Triad Diagram visualization'));
+
+		this._canvas = append(wrapper, $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.membraneDiagram.canvas', 'Animated P-System membrane triad health diagram'));
 
 		this._register(this.visualizationService.attachRenderer(() => {
 			if (!this.isBodyVisible()) {
@@ -443,7 +458,13 @@ export class DTESNReservoirAnimationView extends ZoneCogCanvasView {
 
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
-		this._canvas = append(append(container, $('.zonecog-view.zonecog-reservoir-view')), $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		const wrapper = append(container, $('.zonecog-view.zonecog-reservoir-view'));
+		wrapper.setAttribute('role', 'region');
+		wrapper.setAttribute('aria-label', localize('zonecog.reservoir.region', 'DTESN Reservoir Animation visualization'));
+
+		this._canvas = append(wrapper, $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.reservoir.canvas', 'DTESN reservoir activation scatter with spectral radius gauges and convergence sparkline'));
 
 		this._register(this.visualizationService.attachRenderer(() => {
 			if (!this.isBodyVisible()) {
@@ -578,7 +599,13 @@ export class AAROrchestrationGraphView extends ZoneCogCanvasView {
 
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
-		this._canvas = append(append(container, $('.zonecog-view.zonecog-aar-graph')), $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		const wrapper = append(container, $('.zonecog-view.zonecog-aar-graph'));
+		wrapper.setAttribute('role', 'region');
+		wrapper.setAttribute('aria-label', localize('zonecog.aarGraph.region', 'AAR Orchestration Graph visualization'));
+
+		this._canvas = append(wrapper, $('canvas.zonecog-hypergraph-canvas')) as HTMLCanvasElement;
+		this._canvas.setAttribute('role', 'img');
+		this._canvas.setAttribute('aria-label', localize('zonecog.aarGraph.canvas', 'Agent-Arena-Relation orchestration network graph'));
 
 		this._register(this.visualizationService.attachRenderer(() => {
 			if (!this.isBodyVisible()) {

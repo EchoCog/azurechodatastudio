@@ -53,24 +53,33 @@ export class AgiStudioView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.agiStudio.region', 'AGI Studio'));
 
 		// Run status section
 		const runStatusWrapper = append(this._container, $('.zonecog-section'));
 		append(runStatusWrapper, $('.zonecog-section-header')).textContent =
 			localize('zonecog.agiStudio.runStatus', 'AGI Studio Run Status');
 		this._runStatusSection = append(runStatusWrapper, $('.zonecog-agi-run-status'));
+		this._runStatusSection.setAttribute('role', 'status');
+		this._runStatusSection.setAttribute('aria-live', 'polite');
+		this._runStatusSection.setAttribute('aria-label', localize('zonecog.agiStudio.runStatusArea', 'AGI Studio run status'));
 
 		// Agent hierarchy section
 		const agentTreeWrapper = append(this._container, $('.zonecog-section'));
 		append(agentTreeWrapper, $('.zonecog-section-header')).textContent =
 			localize('zonecog.agiStudio.agentTree', 'Agent Hierarchy');
 		this._agentTreeSection = append(agentTreeWrapper, $('.zonecog-agi-agent-tree'));
+		this._agentTreeSection.setAttribute('aria-label', localize('zonecog.agiStudio.agentListArea', 'Agent hierarchy'));
 
 		// Recent messages section
 		const messageWrapper = append(this._container, $('.zonecog-section'));
 		append(messageWrapper, $('.zonecog-section-header')).textContent =
 			localize('zonecog.agiStudio.messageLog', 'Recent Messages');
 		this._messageLogSection = append(messageWrapper, $('.zonecog-agi-message-log'));
+		this._messageLogSection.setAttribute('role', 'log');
+		this._messageLogSection.setAttribute('aria-live', 'polite');
+		this._messageLogSection.setAttribute('aria-label', localize('zonecog.agiStudio.messageLogArea', 'Recent agent messages'));
 
 		// Subscribe to service events for reactive updates
 		this._register(this.agiStudioService.onDidChangeRun(() => this._refresh()));
@@ -173,6 +182,8 @@ export class AgiStudioView extends ViewPane {
 		}
 
 		const treeEl = append(this._agentTreeSection, $('.zonecog-agi-tree'));
+		treeEl.setAttribute('role', 'list');
+		treeEl.setAttribute('aria-label', localize('zonecog.agiStudio.agentTreeList', 'Agent hierarchy list'));
 
 		for (const agent of agents) {
 			this._renderAgent(treeEl, agent);
@@ -181,6 +192,7 @@ export class AgiStudioView extends ViewPane {
 
 	private _renderAgent(container: HTMLElement, agent: StudioAgent): void {
 		const agentEl = append(container, $('.zonecog-agi-agent'));
+		agentEl.setAttribute('role', 'listitem');
 		agentEl.style.paddingLeft = `${agent.depth * 16}px`;
 
 		const statusClass = `zonecog-agi-status-${agent.status}`;

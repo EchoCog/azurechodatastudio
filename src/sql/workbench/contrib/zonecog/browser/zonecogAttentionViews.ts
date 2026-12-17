@@ -48,6 +48,8 @@ export class ECANAttentionView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.ecanAttentionView', 'ECAN attention view'));
 
 		// Stats Section
 		const statsSection = append(this._container, $('.zonecog-section'));
@@ -78,29 +80,44 @@ export class ECANAttentionView extends ViewPane {
 		}
 
 		clearNode(this._statsSection);
+		this._statsSection.setAttribute('role', 'status');
+		this._statsSection.setAttribute('aria-live', 'polite');
+		this._statsSection.setAttribute('aria-label', localize('zonecog.ecanStatsSummary', 'ECAN statistics summary'));
 
 		const state = this.ecanService.getState();
 
 		// Total nodes tracked
 		const totalCard = append(this._statsSection, $('.zonecog-stat-card'));
-		append(totalCard, $('.zonecog-stat-label')).textContent = localize('zonecog.nodesTracked', 'Tracked Nodes');
+		const totalLabel = localize('zonecog.nodesTracked', 'Tracked Nodes');
+		totalCard.tabIndex = 0;
+		totalCard.setAttribute('aria-label', `${totalLabel}: ${state.totalNodes}`);
+		append(totalCard, $('.zonecog-stat-label')).textContent = totalLabel;
 		append(totalCard, $('.zonecog-stat-value')).textContent = String(state.totalNodes);
 
 		// Important count
 		const importantCard = append(this._statsSection, $('.zonecog-stat-card'));
-		append(importantCard, $('.zonecog-stat-label')).textContent = localize('zonecog.importantNodes', 'Important');
+		const importantLabel = localize('zonecog.importantNodes', 'Important');
+		importantCard.tabIndex = 0;
+		importantCard.setAttribute('aria-label', `${importantLabel}: ${state.importantCount}`);
+		append(importantCard, $('.zonecog-stat-label')).textContent = importantLabel;
 		const importantValue = append(importantCard, $('.zonecog-stat-value'));
 		importantValue.textContent = String(state.importantCount);
 		importantValue.classList.add('positive');
 
 		// Total attention
 		const attentionCard = append(this._statsSection, $('.zonecog-stat-card'));
-		append(attentionCard, $('.zonecog-stat-label')).textContent = localize('zonecog.totalAttention', 'Total Attention');
+		const attentionLabel = localize('zonecog.totalAttention', 'Total Attention');
+		attentionCard.tabIndex = 0;
+		attentionCard.setAttribute('aria-label', `${attentionLabel}: ${state.totalAttention.toFixed(2)}`);
+		append(attentionCard, $('.zonecog-stat-label')).textContent = attentionLabel;
 		append(attentionCard, $('.zonecog-stat-value')).textContent = state.totalAttention.toFixed(2);
 
 		// Rent cycles
 		const rentCard = append(this._statsSection, $('.zonecog-stat-card'));
-		append(rentCard, $('.zonecog-stat-label')).textContent = localize('zonecog.rentCycles', 'Rent Cycles');
+		const rentLabel = localize('zonecog.rentCycles', 'Rent Cycles');
+		rentCard.tabIndex = 0;
+		rentCard.setAttribute('aria-label', `${rentLabel}: ${state.rentCycles}`);
+		append(rentCard, $('.zonecog-stat-label')).textContent = rentLabel;
 		append(rentCard, $('.zonecog-stat-value')).textContent = String(state.rentCycles);
 	}
 
@@ -125,6 +142,11 @@ export class ECANAttentionView extends ViewPane {
 
 		for (const node of topNodes) {
 			const barContainer = append(this._attentionBars, $('.zonecog-attention-bar'));
+			barContainer.setAttribute('role', 'meter');
+			barContainer.setAttribute('aria-valuemin', '0');
+			barContainer.setAttribute('aria-valuemax', String(maxAttention));
+			barContainer.setAttribute('aria-valuenow', String(node.attentionValue));
+			barContainer.setAttribute('aria-label', localize('zonecog.attentionBarLabel', 'Attention for node {0}', node.nodeId));
 
 			// Label
 			const label = append(barContainer, $('.zonecog-attention-label'));
@@ -180,6 +202,8 @@ export class WorkingMemoryView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.workingMemoryView', 'Working memory view'));
 
 		// Working Memory Section
 		const section = append(this._container, $('.zonecog-section'));
@@ -199,6 +223,9 @@ export class WorkingMemoryView extends ViewPane {
 		}
 
 		clearNode(this._memoryList);
+		this._memoryList.setAttribute('role', 'list');
+		this._memoryList.setAttribute('aria-label', localize('zonecog.workingMemoryList', 'Working memory items'));
+		this._memoryList.setAttribute('aria-live', 'polite');
 
 		const items = this.workspaceService.getWorkingMemory();
 
@@ -215,6 +242,10 @@ export class WorkingMemoryView extends ViewPane {
 
 	private _createMemoryItem(container: HTMLElement, item: WorkingMemoryItem): void {
 		const itemEl = append(container, $('.zonecog-memory-item'));
+		const displayContent = item.content.length > 50 ? item.content.substring(0, 47) + '...' : item.content;
+		const activationPercent = Math.round(item.activation * 100);
+		itemEl.setAttribute('role', 'listitem');
+		itemEl.setAttribute('aria-label', localize('zonecog.memoryItemLabel', '{0}: {1}, {2}% activation', item.type, displayContent, activationPercent));
 
 		// Type icon
 		const typeIcon = append(itemEl, $('.zonecog-memory-icon'));
@@ -224,7 +255,6 @@ export class WorkingMemoryView extends ViewPane {
 		const content = append(itemEl, $('.zonecog-memory-content'));
 
 		const label = append(content, $('.zonecog-memory-label'));
-		const displayContent = item.content.length > 50 ? item.content.substring(0, 47) + '...' : item.content;
 		label.textContent = displayContent;
 		label.title = item.content;
 
@@ -235,7 +265,6 @@ export class WorkingMemoryView extends ViewPane {
 
 		// Activation
 		const activation = append(itemEl, $('.zonecog-memory-activation'));
-		const activationPercent = Math.round(item.activation * 100);
 		activation.textContent = `${activationPercent}%`;
 
 		// Color based on activation

@@ -63,15 +63,23 @@ export class MemoryExplorerView extends ViewPane {
 		super.renderBody(container);
 
 		const view = append(container, $('.zonecog-view'));
+		view.setAttribute('role', 'region');
+		view.setAttribute('aria-label', localize('zonecog.memoryExplorerView', 'Memory explorer view'));
 
 		this._episodicSection = append(view, $('.zonecog-section'));
-		append(this._episodicSection, $('.zonecog-section-header')).textContent = localize('zonecog.episodicMemory', 'Episodic Memory');
+		const episodicHeader = append(this._episodicSection, $('.zonecog-section-header'));
+		episodicHeader.textContent = localize('zonecog.episodicMemory', 'Episodic Memory');
+		episodicHeader.id = 'zonecog-episodic-header';
 
 		this._tasksSection = append(view, $('.zonecog-section'));
-		append(this._tasksSection, $('.zonecog-section-header')).textContent = localize('zonecog.taskContexts', 'Task Contexts');
+		const tasksHeader = append(this._tasksSection, $('.zonecog-section-header'));
+		tasksHeader.textContent = localize('zonecog.taskContexts', 'Task Contexts');
+		tasksHeader.id = 'zonecog-tasks-header';
 
 		this._declarativeSection = append(view, $('.zonecog-section'));
-		append(this._declarativeSection, $('.zonecog-section-header')).textContent = localize('zonecog.declarativeMemory', 'Declarative Memory');
+		const declarativeHeader = append(this._declarativeSection, $('.zonecog-section-header'));
+		declarativeHeader.textContent = localize('zonecog.declarativeMemory', 'Declarative Memory');
+		declarativeHeader.id = 'zonecog-declarative-header';
 
 		const declarativeScheduler = this._register(new RunOnceScheduler(() => this._refreshDeclarative(), REFRESH_DELAY_MS));
 		this._register(this.workspaceService.onDidRecordEpisode(() => this._refreshEpisodic()));
@@ -96,8 +104,12 @@ export class MemoryExplorerView extends ViewPane {
 			return;
 		}
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
+		list.setAttribute('aria-label', localize('zonecog.episodicMemoryList', 'Episodic memory entries'));
+		list.setAttribute('aria-live', 'polite');
 		for (const episode of episodes) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
 			append(item, $('.zonecog-wm-category')).textContent = localize('zonecog.episode', 'Episode');
 			const content = append(item, $('.zonecog-wm-content'));
 			content.textContent = episode.title;
@@ -119,8 +131,12 @@ export class MemoryExplorerView extends ViewPane {
 			return;
 		}
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
+		list.setAttribute('aria-label', localize('zonecog.taskContextsList', 'Task context entries'));
+		list.setAttribute('aria-live', 'polite');
 		for (const task of tasks) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
 			const badge = append(item, $('.zonecog-wm-category'));
 			badge.textContent = task.active
 				? localize('zonecog.activeTask', 'Active')
@@ -148,9 +164,13 @@ export class MemoryExplorerView extends ViewPane {
 		}
 		const total = this.hypergraphStore.nodeCount();
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
+		list.setAttribute('aria-label', localize('zonecog.declarativeMemoryList', 'Declarative memory node types'));
+		list.setAttribute('aria-live', 'polite');
 		const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, MAX_NODE_TYPES);
 		for (const [type, count] of top) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
 			append(item, $('.zonecog-wm-category')).textContent = type;
 			append(item, $('.zonecog-wm-content')).textContent = localize('zonecog.nodeTypeCount', '{0} nodes', count);
 			append(item, $('.zonecog-wm-relevance')).textContent = `${Math.round((count / Math.max(1, total)) * 100)}%`;
