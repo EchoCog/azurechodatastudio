@@ -69,6 +69,8 @@ export class ZoneCogDashboardTabView extends ViewPane {
 	protected override renderBody(container: HTMLElement): void {
 		super.renderBody(container);
 		this._container = append(container, $('div.zonecog-dashboard-tab'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.dashboardTab.region', 'ZoneCog Dashboard'));
 		this._container.style.display = 'flex';
 		this._container.style.flexWrap = 'wrap';
 		this._container.style.gap = `${WIDGET_PADDING}px`;
@@ -89,15 +91,21 @@ export class ZoneCogDashboardTabView extends ViewPane {
 
 	private _buildMiniHypergraph(): void {
 		const wrapper = append(this._container!, $('div.zonecog-dashboard-widget'));
+		wrapper.setAttribute('role', 'group');
+		wrapper.setAttribute('aria-label', localize('zonecog.dashMiniHypergraph.group', 'Hypergraph Overview widget'));
 		append(wrapper, $('div.zonecog-dashboard-widget-title')).textContent =
 			localize('zonecog.dashMiniHypergraph', 'Hypergraph Overview');
 		this._miniHypergraphCanvas = append(wrapper, $('canvas.zonecog-dashboard-mini-hypergraph'));
+		this._miniHypergraphCanvas.setAttribute('role', 'img');
+		this._miniHypergraphCanvas.setAttribute('aria-label', localize('zonecog.dashMiniHypergraph.canvas', 'Mini hypergraph force-directed overview'));
 		this._miniHypergraphCanvas.width = MINI_CANVAS_SIZE;
 		this._miniHypergraphCanvas.height = MINI_CANVAS_SIZE;
 	}
 
 	private _buildMembraneWidget(): void {
 		const wrapper = append(this._container!, $('div.zonecog-dashboard-widget'));
+		wrapper.setAttribute('role', 'group');
+		wrapper.setAttribute('aria-label', localize('zonecog.dashMembraneHealth.group', 'Membrane Health widget'));
 		append(wrapper, $('div.zonecog-dashboard-widget-title')).textContent =
 			localize('zonecog.dashMembraneHealth', 'Membrane Health');
 		this._membraneContainer = append(wrapper, $('div.zonecog-dashboard-membrane'));
@@ -105,9 +113,13 @@ export class ZoneCogDashboardTabView extends ViewPane {
 
 	private _buildHeatmapWidget(): void {
 		const wrapper = append(this._container!, $('div.zonecog-dashboard-widget'));
+		wrapper.setAttribute('role', 'group');
+		wrapper.setAttribute('aria-label', localize('zonecog.dashAttentionHeatmap.group', 'Attention Heatmap widget'));
 		append(wrapper, $('div.zonecog-dashboard-widget-title')).textContent =
 			localize('zonecog.dashAttentionHeatmap', 'Attention Heatmap');
 		this._heatmapCanvas = append(wrapper, $('canvas.zonecog-dashboard-mini-heatmap'));
+		this._heatmapCanvas.setAttribute('role', 'img');
+		this._heatmapCanvas.setAttribute('aria-label', localize('zonecog.dashAttentionHeatmap.canvas', 'Mini attention heatmap summary'));
 		this._heatmapCanvas.width = MINI_CANVAS_SIZE;
 		this._heatmapCanvas.height = MINI_CANVAS_SIZE;
 	}

@@ -49,16 +49,21 @@ export class DTESNNetworkView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.dtesnNetworkView', 'DTESN Neural Network'));
 
 		// Network Stats Section
 		const statsSection = append(this._container, $('.zonecog-section'));
 		append(statsSection, $('.zonecog-section-header')).textContent = localize('zonecog.dtesnNetwork', 'DTESN Network');
 		this._networkSection = append(statsSection, $('.zonecog-dtesn-stats'));
+		this._networkSection.setAttribute('aria-live', 'polite');
 
 		// Layer Visualization Section
 		const layerSection = append(this._container, $('.zonecog-section'));
 		append(layerSection, $('.zonecog-section-header')).textContent = localize('zonecog.dtesnLayers', 'Network Layers');
 		this._layerVisualization = append(layerSection, $('.zonecog-dtesn-layers'));
+		this._layerVisualization.setAttribute('role', 'list');
+		this._layerVisualization.setAttribute('aria-label', localize('zonecog.dtesnLayerList', 'Network layer visualizations'));
 
 		// Subscribe to DTESN changes
 		this._register(this.dtesnService.onDidTick(() => this._refresh()));
@@ -84,6 +89,8 @@ export class DTESNNetworkView extends ViewPane {
 
 		// Grid of stats
 		const statsGrid = append(this._networkSection, $('.zonecog-cognitive-state'));
+		statsGrid.setAttribute('role', 'status');
+		statsGrid.setAttribute('aria-label', localize('zonecog.dtesnStatsGrid', 'DTESN network statistics'));
 
 		// Depth
 		this._createStatCard(statsGrid, localize('zonecog.dtesnDepth', 'Depth'),
@@ -116,6 +123,7 @@ export class DTESNNetworkView extends ViewPane {
 			const spectralRadius = this.dtesnService.getLayerSpectralRadius(i);
 
 			const layerEl = append(this._layerVisualization, $('.zonecog-dtesn-layer'));
+			layerEl.setAttribute('role', 'listitem');
 
 			// Layer header
 			const header = append(layerEl, $('.zonecog-dtesn-layer-header'));
@@ -128,6 +136,8 @@ export class DTESNNetworkView extends ViewPane {
 
 			// Visual indicator bar
 			const bar = append(layerEl, $('.zonecog-dtesn-layer-bar'));
+			bar.setAttribute('role', 'img');
+			bar.setAttribute('aria-label', localize('zonecog.dtesnLayerBar', 'Spectral radius indicator for layer {0}: {1}', i, spectralRadius.toFixed(3)));
 			const fill = append(bar, $('.zonecog-dtesn-layer-fill'));
 			// Use spectral radius as indicator (clamped to max 1.5)
 			const width = Math.min(spectralRadius / 1.5, 1) * 100;
@@ -144,6 +154,8 @@ export class DTESNNetworkView extends ViewPane {
 
 	private _createStatCard(container: HTMLElement, label: string, value: string, className?: string): void {
 		const card = append(container, $('.zonecog-stat-card'));
+		card.tabIndex = 0;
+		card.setAttribute('aria-label', `${label}: ${value}`);
 		append(card, $('.zonecog-stat-label')).textContent = label;
 		const valueEl = append(card, $('.zonecog-stat-value'));
 		valueEl.textContent = value;
@@ -185,16 +197,21 @@ export class AAROrchestrationView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.aarOrchestrationView', 'AAR Orchestration'));
 
 		// Arena Stats Section
 		const arenaStatsSection = append(this._container, $('.zonecog-section'));
 		append(arenaStatsSection, $('.zonecog-section-header')).textContent = localize('zonecog.aarArena', 'AAR Arena');
 		this._arenaSection = append(arenaStatsSection, $('.zonecog-aar-stats'));
+		this._arenaSection.setAttribute('aria-live', 'polite');
 
 		// Agent List Section
 		const agentListSection = append(this._container, $('.zonecog-section'));
 		append(agentListSection, $('.zonecog-section-header')).textContent = localize('zonecog.aarAgents', 'Registered Agents');
 		this._agentList = append(agentListSection, $('.zonecog-aar-agents'));
+		this._agentList.setAttribute('role', 'list');
+		this._agentList.setAttribute('aria-label', localize('zonecog.aarAgentList', 'Registered agents'));
 
 		// Subscribe to AAR changes
 		this._register(this.aarService.onDidCompleteTask(() => this._refresh()));
@@ -219,6 +236,8 @@ export class AAROrchestrationView extends ViewPane {
 
 		// Stats grid
 		const statsGrid = append(this._arenaSection, $('.zonecog-cognitive-state'));
+		statsGrid.setAttribute('role', 'status');
+		statsGrid.setAttribute('aria-label', localize('zonecog.aarStatsGrid', 'Arena statistics'));
 
 		this._createStatCard(statsGrid, localize('zonecog.aarAgentCount', 'Agents'),
 			String(arenaState.agentCount));
@@ -254,9 +273,11 @@ export class AAROrchestrationView extends ViewPane {
 		for (const agent of agents) {
 			const agentEl = append(this._agentList, $('.zonecog-aar-agent'));
 			agentEl.classList.add(agent.active ? 'active' : 'inactive');
+			agentEl.setAttribute('role', 'listitem');
 
 			// Agent icon based on role
 			const icon = append(agentEl, $('.zonecog-aar-agent-icon'));
+			icon.setAttribute('aria-hidden', 'true');
 			icon.textContent = this._getRoleIcon(agent.role);
 
 			// Agent info
@@ -270,6 +291,7 @@ export class AAROrchestrationView extends ViewPane {
 
 			// Status indicator
 			const status = append(agentEl, $('.zonecog-aar-agent-status'));
+			status.setAttribute('aria-hidden', 'true');
 			// allow-any-unicode-next-line
 			status.textContent = agent.active ? '●' : 'o';
 		}
@@ -293,6 +315,8 @@ export class AAROrchestrationView extends ViewPane {
 
 	private _createStatCard(container: HTMLElement, label: string, value: string, className?: string): void {
 		const card = append(container, $('.zonecog-stat-card'));
+		card.tabIndex = 0;
+		card.setAttribute('aria-label', `${label}: ${value}`);
 		append(card, $('.zonecog-stat-label')).textContent = label;
 		const valueEl = append(card, $('.zonecog-stat-value'));
 		valueEl.textContent = value;
@@ -334,16 +358,23 @@ export class CognitiveWorkflowsView extends ViewPane {
 		super.renderBody(container);
 
 		this._container = append(container, $('.zonecog-view'));
+		this._container.setAttribute('role', 'region');
+		this._container.setAttribute('aria-label', localize('zonecog.workflowsView', 'Cognitive Workflows'));
 
 		// Workflows Section
 		const workflowsSection = append(this._container, $('.zonecog-section'));
 		append(workflowsSection, $('.zonecog-section-header')).textContent = localize('zonecog.workflows', 'Workflows');
 		this._workflowList = append(workflowsSection, $('.zonecog-workflow-list'));
+		this._workflowList.setAttribute('role', 'list');
+		this._workflowList.setAttribute('aria-label', localize('zonecog.workflowListLabel', 'Registered workflows'));
 
 		// History Section
 		const historySection = append(this._container, $('.zonecog-section'));
 		append(historySection, $('.zonecog-section-header')).textContent = localize('zonecog.recentExecutions', 'Recent Executions');
 		this._historySection = append(historySection, $('.zonecog-workflow-history'));
+		this._historySection.setAttribute('role', 'list');
+		this._historySection.setAttribute('aria-label', localize('zonecog.executionHistoryList', 'Workflow execution history'));
+		this._historySection.setAttribute('aria-live', 'polite');
 
 		// Subscribe to workflow changes
 		this._register(this.workflowService.onDidCompleteExecution(() => this._refresh()));
@@ -381,9 +412,12 @@ export class CognitiveWorkflowsView extends ViewPane {
 	private _createWorkflowItem(container: HTMLElement, workflow: RegisteredWorkflow): void {
 		const item = append(container, $('.zonecog-workflow-item'));
 		item.classList.add(workflow.enabled ? 'enabled' : 'disabled');
+		item.setAttribute('role', 'listitem');
+		item.tabIndex = 0;
 
 		// Status indicator
 		const status = append(item, $('.zonecog-workflow-status'));
+		status.setAttribute('aria-hidden', 'true');
 		// allow-any-unicode-next-line
 		status.textContent = workflow.enabled ? '●' : 'o';
 		status.title = workflow.enabled ? 'Enabled' : 'Disabled';
@@ -403,6 +437,8 @@ export class CognitiveWorkflowsView extends ViewPane {
 			? Math.round((workflow.successCount / workflow.executionCount) * 100)
 			: 0;
 		stats.textContent = `${workflow.executionCount} runs, ${successRate}% success`;
+
+		item.setAttribute('aria-label', localize('zonecog.workflowItemLabel', '{0}: {1} runs, {2}% success rate', workflow.definition.name, workflow.executionCount, successRate));
 	}
 
 	private _refreshHistory(): void {
@@ -425,8 +461,10 @@ export class CognitiveWorkflowsView extends ViewPane {
 		for (const exec of active) {
 			const item = append(this._historySection, $('.zonecog-execution-item'));
 			item.classList.add('running');
+			item.setAttribute('role', 'listitem');
 
 			const statusIcon = append(item, $('.zonecog-execution-status'));
+			statusIcon.setAttribute('aria-hidden', 'true');
 			// allow-any-unicode-next-line
 			statusIcon.textContent = '◐';
 			statusIcon.title = 'Running';
@@ -443,8 +481,10 @@ export class CognitiveWorkflowsView extends ViewPane {
 		for (const exec of history) {
 			const item = append(this._historySection, $('.zonecog-execution-item'));
 			item.classList.add(exec.status);
+			item.setAttribute('role', 'listitem');
 
 			const statusIcon = append(item, $('.zonecog-execution-status'));
+			statusIcon.setAttribute('aria-hidden', 'true');
 			// allow-any-unicode-next-line
 			statusIcon.textContent = exec.status === 'completed' ? '✓' : exec.status === 'failed' ? '✗' : 'o';
 
