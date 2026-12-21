@@ -261,7 +261,6 @@ export class WorkingMemoryView extends ViewPane {
 
 		// Activation
 		const activation = append(itemEl, $('.zonecog-memory-activation'));
-		const activationPercent = Math.round(item.activation * 100);
 		activation.textContent = `${activationPercent}%`;
 
 		// Color based on activation

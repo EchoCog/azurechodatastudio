@@ -59,6 +59,8 @@ export class DTESNNetworkView extends ViewPane {
 		const layerSection = append(this._container, $('.zonecog-section'));
 		append(layerSection, $('.zonecog-section-header')).textContent = localize('zonecog.dtesnLayers', 'Network Layers');
 		this._layerVisualization = append(layerSection, $('.zonecog-dtesn-layers'));
+		this._layerVisualization.setAttribute('role', 'list');
+		this._layerVisualization.setAttribute('aria-label', localize('zonecog.dtesnLayersList', 'DTESN network layers'));
 
 		// Subscribe to DTESN changes
 		this._register(this.dtesnService.onDidTick(() => this._refresh()));
@@ -219,6 +221,8 @@ export class AAROrchestrationView extends ViewPane {
 		const agentListSection = append(this._container, $('.zonecog-section'));
 		append(agentListSection, $('.zonecog-section-header')).textContent = localize('zonecog.aarAgents', 'Registered Agents');
 		this._agentList = append(agentListSection, $('.zonecog-aar-agents'));
+		this._agentList.setAttribute('role', 'list');
+		this._agentList.setAttribute('aria-label', localize('zonecog.aarAgentListAria', 'Registered agents'));
 
 		// Subscribe to AAR changes
 		this._register(this.aarService.onDidCompleteTask(() => this._refresh()));
@@ -380,11 +384,16 @@ export class CognitiveWorkflowsView extends ViewPane {
 		const workflowsSection = append(this._container, $('.zonecog-section'));
 		append(workflowsSection, $('.zonecog-section-header')).textContent = localize('zonecog.workflows', 'Workflows');
 		this._workflowList = append(workflowsSection, $('.zonecog-workflow-list'));
+		this._workflowList.setAttribute('role', 'list');
+		this._workflowList.setAttribute('aria-label', localize('zonecog.workflowListAria', 'Registered workflows'));
 
 		// History Section
 		const historySection = append(this._container, $('.zonecog-section'));
 		append(historySection, $('.zonecog-section-header')).textContent = localize('zonecog.recentExecutions', 'Recent Executions');
 		this._historySection = append(historySection, $('.zonecog-workflow-history'));
+		this._historySection.setAttribute('role', 'list');
+		this._historySection.setAttribute('aria-label', localize('zonecog.executionHistoryAria', 'Workflow execution history'));
+		this._historySection.setAttribute('aria-live', 'polite');
 
 		// Subscribe to workflow changes
 		this._register(this.workflowService.onDidCompleteExecution(() => this._refresh()));
@@ -465,6 +474,8 @@ export class CognitiveWorkflowsView extends ViewPane {
 		}
 
 		clearNode(this._historySection);
+		this._historySection.setAttribute('role', 'list');
+		this._historySection.setAttribute('aria-label', localize('zonecog.executionHistoryLabel', 'Workflow execution history'));
 
 		const history = this.workflowService.getExecutionHistory(undefined, 5);
 		const active = this.workflowService.getActiveExecutions();
@@ -479,11 +490,19 @@ export class CognitiveWorkflowsView extends ViewPane {
 		for (const exec of active) {
 			const item = append(this._historySection, $('.zonecog-execution-item'));
 			item.classList.add('running');
+			item.setAttribute('role', 'listitem');
+			item.tabIndex = 0;
+			item.setAttribute('aria-label', localize(
+				{ key: 'zonecog.activeExecLabel', comment: ['Active execution accessibility label'] },
+				"{0}, running, step: {1}",
+				exec.workflowId, exec.currentStep || 'starting'
+			));
 
 			const statusIcon = append(item, $('.zonecog-execution-status'));
 			// allow-any-unicode-next-line
 			statusIcon.textContent = '◐';
 			statusIcon.title = 'Running';
+			statusIcon.setAttribute('aria-hidden', 'true');
 
 			const info = append(item, $('.zonecog-execution-info'));
 			const name = append(info, $('.zonecog-execution-name'));
@@ -497,17 +516,26 @@ export class CognitiveWorkflowsView extends ViewPane {
 		for (const exec of history) {
 			const item = append(this._historySection, $('.zonecog-execution-item'));
 			item.classList.add(exec.status);
+			item.setAttribute('role', 'listitem');
+			item.tabIndex = 0;
+
+			const duration = exec.endTime ? exec.endTime - exec.startTime : 0;
+			item.setAttribute('aria-label', localize(
+				{ key: 'zonecog.historyExecLabel', comment: ['History execution accessibility label'] },
+				"{0}, {1}, {2} milliseconds",
+				exec.workflowId, exec.status, duration
+			));
 
 			const statusIcon = append(item, $('.zonecog-execution-status'));
 			// allow-any-unicode-next-line
 			statusIcon.textContent = exec.status === 'completed' ? '✓' : exec.status === 'failed' ? '✗' : 'o';
+			statusIcon.setAttribute('aria-hidden', 'true');
 
 			const info = append(item, $('.zonecog-execution-info'));
 			const name = append(info, $('.zonecog-execution-name'));
 			name.textContent = exec.workflowId;
 
 			const details = append(info, $('.zonecog-execution-details'));
-			const duration = exec.endTime ? exec.endTime - exec.startTime : 0;
 			details.textContent = `${exec.status} • ${duration}ms • ${new Date(exec.startTime).toLocaleTimeString()}`;
 		}
 	}

@@ -100,6 +100,7 @@ export class ThinkingTimelineView extends ViewPane {
 		if (this._currentPhases.length === 0) {
 			clearNode(this._lanesEl);
 			this._liveLane = append(this._lanesEl, $('.zonecog-timeline-lane'));
+			this._liveLane.setAttribute('role', 'listitem');
 		}
 		this._currentPhases.push(phase);
 
@@ -112,11 +113,11 @@ export class ThinkingTimelineView extends ViewPane {
 			offset += Math.max(1, this._currentPhases[i].durationMs);
 		}
 		const bar = append(this._liveLane, $('.zonecog-timeline-bar'));
+		bar.tabIndex = 0;
+		bar.setAttribute('aria-label', localize('zonecog.timelineBarLabel', 'Phase {0}: {1}, {2}ms', this._currentPhases.length, phase.name, phase.durationMs));
 		bar.style.width = `${Math.max(24, Math.min(240, phase.durationMs / 4))}px`;
 		bar.style.marginLeft = `${Math.min(360, offset / 8)}px`;
 		bar.title = `${phase.name} · ${phase.durationMs}ms`;
-		bar.tabIndex = 0;
-		bar.setAttribute('aria-label', localize('zonecog.timelineBarAria', 'Phase {0}: {1}, {2}ms', this._currentPhases.length, phase.name, phase.durationMs));
 		append(bar, $('.zonecog-timeline-bar-label')).textContent = `${this._currentPhases.length}. ${phase.name}`;
 		append(bar, $('.zonecog-timeline-bar-duration')).textContent = `${phase.durationMs}ms`;
 	}
@@ -177,6 +178,8 @@ export class EpisodicTimelineView extends ViewPane {
 		this._scrubber.setAttribute('aria-label', localize('zonecog.scrubAria', 'Scrub through recorded episodes'));
 		this._detailEl = append(section, $('.zonecog-timeline-detail'));
 		this._listEl = append(section, $('.zonecog-wm-list'));
+		this._listEl.setAttribute('role', 'list');
+		this._listEl.setAttribute('aria-label', localize('zonecog.episodeListAria', 'Recorded cognitive episodes'));
 
 		this._register(this.workspaceService.onDidRecordEpisode(() => this._refresh()));
 
@@ -208,6 +211,9 @@ export class EpisodicTimelineView extends ViewPane {
 		for (let i = this._episodes.length - 1; i >= 0; i--) {
 			const episode = this._episodes[i];
 			const item = append(this._listEl, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.setAttribute('aria-label', localize('zonecog.episodeTimelineItemLabel', '{0}, {1} nodes, {2}',
+				episode.title, episode.relatedNodes.length, new Date(episode.endTime).toLocaleTimeString()));
 			append(item, $('.zonecog-wm-category')).textContent = new Date(episode.endTime).toLocaleTimeString();
 			const content = append(item, $('.zonecog-wm-content'));
 			content.textContent = episode.title;
@@ -299,6 +305,7 @@ export class ProvenanceChainExplorerView extends ViewPane {
 		append(section, $('.zonecog-section-header')).textContent = localize('zonecog.provenanceExplorer', 'Provenance Chains');
 		this._decisionList = append(section, $('.zonecog-wm-list'));
 		this._decisionList.setAttribute('role', 'list');
+		this._decisionList.setAttribute('aria-label', localize('zonecog.decisionListAria', 'Cognitive decisions'));
 		this._chainEl = append(section, $('.zonecog-provenance-chain'));
 
 		this._scheduler = this._register(new RunOnceScheduler(() => this._renderDecisions(), LIST_REFRESH_MS));
@@ -406,6 +413,8 @@ export class PLNInferenceVisualizerView extends ViewPane {
 		append(section, $('.zonecog-section-header')).textContent = localize('zonecog.inferenceStream', 'PLN Inference Stream');
 		this._listEl = append(section, $('.zonecog-wm-list'));
 		this._listEl.setAttribute('role', 'list');
+		this._listEl.setAttribute('aria-label', localize('zonecog.inferenceListAria', 'PLN inferred links'));
+		this._listEl.setAttribute('aria-live', 'polite');
 
 		this._scheduler = this._register(new RunOnceScheduler(() => this._render(), LIST_REFRESH_MS));
 		this._register(this.plnService.onDidInferLink(link => this._onInferred(link)));

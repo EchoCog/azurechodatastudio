@@ -87,7 +87,7 @@ export class ThinkingProcessView extends ViewPane {
 		append(this._recentSection, $('.zonecog-section-header')).textContent = localize('zonecog.recentQueries', 'Recent Queries');
 		this._recentList = append(this._recentSection, $('.zonecog-thinking-recent'));
 		this._recentList.setAttribute('role', 'list');
-		this._recentList.setAttribute('aria-label', localize('zonecog.recentQueriesListAria', 'Recently processed queries'));
+		this._recentList.setAttribute('aria-label', localize('zonecog.recentListAria', 'Recently processed queries'));
 
 		this._register(this.zonecogService.onDidCompleteThinkingPhase(phase => this._onPhase(phase)));
 		this._register(this.zonecogService.onDidStreamResponseToken(e => this._onToken(e.token)));
