@@ -84,6 +84,9 @@ export class DTESNNetworkView extends ViewPane {
 
 		// Grid of stats
 		const statsGrid = append(this._networkSection, $('.zonecog-cognitive-state'));
+		statsGrid.setAttribute('role', 'status');
+		statsGrid.setAttribute('aria-label', localize('zonecog.dtesnStatsLabel', 'DTESN network statistics'));
+		statsGrid.setAttribute('aria-live', 'polite');
 
 		// Depth
 		this._createStatCard(statsGrid, localize('zonecog.dtesnDepth', 'Depth'),
@@ -108,6 +111,8 @@ export class DTESNNetworkView extends ViewPane {
 		}
 
 		clearNode(this._layerVisualization);
+		this._layerVisualization.setAttribute('role', 'list');
+		this._layerVisualization.setAttribute('aria-label', localize('zonecog.dtesnLayerList', 'DTESN network layers'));
 
 		const config = this.dtesnService.getConfig();
 
@@ -116,6 +121,14 @@ export class DTESNNetworkView extends ViewPane {
 			const spectralRadius = this.dtesnService.getLayerSpectralRadius(i);
 
 			const layerEl = append(this._layerVisualization, $('.zonecog-dtesn-layer'));
+			layerEl.setAttribute('role', 'listitem');
+			layerEl.tabIndex = 0;
+			// allow-any-unicode-next-line
+			layerEl.setAttribute('aria-label', localize(
+				{ key: 'zonecog.dtesnLayerLabel', comment: ['Layer accessibility label'] },
+				"Layer {0}: {1} units, spectral radius {2}",
+				i, layerConfig.reservoirSize, spectralRadius.toFixed(3)
+			));
 
 			// Layer header
 			const header = append(layerEl, $('.zonecog-dtesn-layer-header'));
@@ -129,6 +142,15 @@ export class DTESNNetworkView extends ViewPane {
 			// Visual indicator bar
 			const bar = append(layerEl, $('.zonecog-dtesn-layer-bar'));
 			const fill = append(bar, $('.zonecog-dtesn-layer-fill'));
+			fill.setAttribute('role', 'meter');
+			fill.setAttribute('aria-valuemin', '0');
+			fill.setAttribute('aria-valuemax', '1.5');
+			fill.setAttribute('aria-valuenow', spectralRadius.toFixed(3));
+			fill.setAttribute('aria-label', localize(
+				{ key: 'zonecog.dtesnSpectralRadius', comment: ['Spectral radius meter label'] },
+				"Spectral radius: {0}",
+				spectralRadius.toFixed(3)
+			));
 			// Use spectral radius as indicator (clamped to max 1.5)
 			const width = Math.min(spectralRadius / 1.5, 1) * 100;
 			fill.style.width = `${width}%`;
@@ -144,6 +166,8 @@ export class DTESNNetworkView extends ViewPane {
 
 	private _createStatCard(container: HTMLElement, label: string, value: string, className?: string): void {
 		const card = append(container, $('.zonecog-stat-card'));
+		card.tabIndex = 0;
+		card.setAttribute('aria-label', `${label}: ${value}`);
 		append(card, $('.zonecog-stat-label')).textContent = label;
 		const valueEl = append(card, $('.zonecog-stat-value'));
 		valueEl.textContent = value;
@@ -219,6 +243,9 @@ export class AAROrchestrationView extends ViewPane {
 
 		// Stats grid
 		const statsGrid = append(this._arenaSection, $('.zonecog-cognitive-state'));
+		statsGrid.setAttribute('role', 'status');
+		statsGrid.setAttribute('aria-label', localize('zonecog.aarStatsLabel', 'AAR arena statistics'));
+		statsGrid.setAttribute('aria-live', 'polite');
 
 		this._createStatCard(statsGrid, localize('zonecog.aarAgentCount', 'Agents'),
 			String(arenaState.agentCount));
@@ -242,6 +269,8 @@ export class AAROrchestrationView extends ViewPane {
 		}
 
 		clearNode(this._agentList);
+		this._agentList.setAttribute('role', 'list');
+		this._agentList.setAttribute('aria-label', localize('zonecog.aarAgentListLabel', 'Registered agents'));
 
 		const agents = this.aarService.getAllAgents();
 
@@ -254,10 +283,19 @@ export class AAROrchestrationView extends ViewPane {
 		for (const agent of agents) {
 			const agentEl = append(this._agentList, $('.zonecog-aar-agent'));
 			agentEl.classList.add(agent.active ? 'active' : 'inactive');
+			agentEl.setAttribute('role', 'listitem');
+			agentEl.tabIndex = 0;
+			agentEl.setAttribute('aria-label', localize(
+				{ key: 'zonecog.aarAgentLabel', comment: ['Agent accessibility label'] },
+				"{0}, {1}, {2} tasks, {3}",
+				agent.name, agent.role, agent.totalTasksProcessed,
+				agent.active ? localize('zonecog.agentActive', 'active') : localize('zonecog.agentInactive', 'inactive')
+			));
 
 			// Agent icon based on role
 			const icon = append(agentEl, $('.zonecog-aar-agent-icon'));
 			icon.textContent = this._getRoleIcon(agent.role);
+			icon.setAttribute('aria-hidden', 'true');
 
 			// Agent info
 			const info = append(agentEl, $('.zonecog-aar-agent-info'));
@@ -272,6 +310,7 @@ export class AAROrchestrationView extends ViewPane {
 			const status = append(agentEl, $('.zonecog-aar-agent-status'));
 			// allow-any-unicode-next-line
 			status.textContent = agent.active ? '●' : 'o';
+			status.setAttribute('aria-hidden', 'true');
 		}
 	}
 
@@ -293,6 +332,8 @@ export class AAROrchestrationView extends ViewPane {
 
 	private _createStatCard(container: HTMLElement, label: string, value: string, className?: string): void {
 		const card = append(container, $('.zonecog-stat-card'));
+		card.tabIndex = 0;
+		card.setAttribute('aria-label', `${label}: ${value}`);
 		append(card, $('.zonecog-stat-label')).textContent = label;
 		const valueEl = append(card, $('.zonecog-stat-value'));
 		valueEl.textContent = value;
@@ -364,6 +405,8 @@ export class CognitiveWorkflowsView extends ViewPane {
 		}
 
 		clearNode(this._workflowList);
+		this._workflowList.setAttribute('role', 'list');
+		this._workflowList.setAttribute('aria-label', localize('zonecog.workflowListLabel', 'Registered workflows'));
 
 		const workflows = this.workflowService.getWorkflows();
 
@@ -381,12 +424,26 @@ export class CognitiveWorkflowsView extends ViewPane {
 	private _createWorkflowItem(container: HTMLElement, workflow: RegisteredWorkflow): void {
 		const item = append(container, $('.zonecog-workflow-item'));
 		item.classList.add(workflow.enabled ? 'enabled' : 'disabled');
+		item.setAttribute('role', 'listitem');
+		item.tabIndex = 0;
+
+		const successRate = workflow.executionCount > 0
+			? Math.round((workflow.successCount / workflow.executionCount) * 100)
+			: 0;
+		item.setAttribute('aria-label', localize(
+			{ key: 'zonecog.workflowItemLabel', comment: ['Workflow accessibility label'] },
+			"{0}, {1}, {2} runs, {3}% success",
+			workflow.definition.name,
+			workflow.enabled ? localize('zonecog.workflowEnabled', 'enabled') : localize('zonecog.workflowDisabled', 'disabled'),
+			workflow.executionCount, successRate
+		));
 
 		// Status indicator
 		const status = append(item, $('.zonecog-workflow-status'));
 		// allow-any-unicode-next-line
 		status.textContent = workflow.enabled ? '●' : 'o';
 		status.title = workflow.enabled ? 'Enabled' : 'Disabled';
+		status.setAttribute('aria-hidden', 'true');
 
 		// Workflow info
 		const info = append(item, $('.zonecog-workflow-info'));
@@ -399,9 +456,6 @@ export class CognitiveWorkflowsView extends ViewPane {
 
 		// Stats
 		const stats = append(item, $('.zonecog-workflow-stats'));
-		const successRate = workflow.executionCount > 0
-			? Math.round((workflow.successCount / workflow.executionCount) * 100)
-			: 0;
 		stats.textContent = `${workflow.executionCount} runs, ${successRate}% success`;
 	}
 

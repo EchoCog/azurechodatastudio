@@ -72,6 +72,9 @@ export class ThinkingTimelineView extends ViewPane {
 		const section = append(container, $('.zonecog-view'));
 		append(section, $('.zonecog-section-header')).textContent = localize('zonecog.thinkingTimeline', 'Thinking Timeline');
 		this._lanesEl = append(section, $('.zonecog-timeline-lanes'));
+		this._lanesEl.setAttribute('role', 'log');
+		this._lanesEl.setAttribute('aria-live', 'polite');
+		this._lanesEl.setAttribute('aria-label', localize('zonecog.timelineLanesAria', 'Thinking phase timeline'));
 		this._renderIdle();
 
 		this._register(this.zonecogService.onDidCompleteThinkingPhase(phase => this._onPhase(phase)));
@@ -112,6 +115,8 @@ export class ThinkingTimelineView extends ViewPane {
 		bar.style.width = `${Math.max(24, Math.min(240, phase.durationMs / 4))}px`;
 		bar.style.marginLeft = `${Math.min(360, offset / 8)}px`;
 		bar.title = `${phase.name} · ${phase.durationMs}ms`;
+		bar.tabIndex = 0;
+		bar.setAttribute('aria-label', localize('zonecog.timelineBarAria', 'Phase {0}: {1}, {2}ms', this._currentPhases.length, phase.name, phase.durationMs));
 		append(bar, $('.zonecog-timeline-bar-label')).textContent = `${this._currentPhases.length}. ${phase.name}`;
 		append(bar, $('.zonecog-timeline-bar-duration')).textContent = `${phase.durationMs}ms`;
 	}
@@ -293,6 +298,7 @@ export class ProvenanceChainExplorerView extends ViewPane {
 		const section = append(container, $('.zonecog-view'));
 		append(section, $('.zonecog-section-header')).textContent = localize('zonecog.provenanceExplorer', 'Provenance Chains');
 		this._decisionList = append(section, $('.zonecog-wm-list'));
+		this._decisionList.setAttribute('role', 'list');
 		this._chainEl = append(section, $('.zonecog-provenance-chain'));
 
 		this._scheduler = this._register(new RunOnceScheduler(() => this._renderDecisions(), LIST_REFRESH_MS));
@@ -313,6 +319,8 @@ export class ProvenanceChainExplorerView extends ViewPane {
 		}
 		for (const decision of decisions) {
 			const item = append(this._decisionList, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.setAttribute('aria-label', localize('zonecog.provenanceDecisionAria', '{0}: {1}, confidence {2}%', decision.decisionType, decision.summary, Math.round(decision.confidence * 100)));
 			append(item, $('.zonecog-wm-category')).textContent = decision.decisionType;
 			const content = append(item, $('.zonecog-wm-content'));
 			content.textContent = decision.summary;
@@ -343,6 +351,8 @@ export class ProvenanceChainExplorerView extends ViewPane {
 		}
 		for (const entry of chain) {
 			const hop = append(this._chainEl, $('.zonecog-provenance-hop'));
+			hop.tabIndex = 0;
+			hop.setAttribute('aria-label', localize('zonecog.provenanceHopAria', '{0} at depth {1}: {2}', entry.nodeType, entry.depth, entry.content.length > 60 ? entry.content.slice(0, 60) + '\u2026' : entry.content));
 			hop.style.marginLeft = `${Math.min(80, (entry.depth - 1) * 16)}px`;
 			append(hop, $('.zonecog-provenance-hop-type')).textContent = entry.nodeType;
 			const body = append(hop, $('.zonecog-provenance-hop-body'));
@@ -395,6 +405,7 @@ export class PLNInferenceVisualizerView extends ViewPane {
 		const section = append(container, $('.zonecog-view'));
 		append(section, $('.zonecog-section-header')).textContent = localize('zonecog.inferenceStream', 'PLN Inference Stream');
 		this._listEl = append(section, $('.zonecog-wm-list'));
+		this._listEl.setAttribute('role', 'list');
 
 		this._scheduler = this._register(new RunOnceScheduler(() => this._render(), LIST_REFRESH_MS));
 		this._register(this.plnService.onDidInferLink(link => this._onInferred(link)));
@@ -426,6 +437,8 @@ export class PLNInferenceVisualizerView extends ViewPane {
 		}
 		for (const link of inferred) {
 			const item = append(this._listEl, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.setAttribute('aria-label', localize('zonecog.plnInferenceAria', '{0}: {1} to {2}, strength {3}, confidence {4}', link.rule, link.from, link.to, link.truthValue.strength.toFixed(2), link.truthValue.confidence.toFixed(2)));
 			append(item, $('.zonecog-wm-category')).textContent = link.rule;
 			const content = append(item, $('.zonecog-wm-content'));
 			content.textContent = `${link.from} → ${link.to}`;
@@ -435,6 +448,12 @@ export class PLNInferenceVisualizerView extends ViewPane {
 			item.tabIndex = 0;
 			item.addEventListener('click', () => {
 				this.visualizationService.focusNode(link.from, 'plnVisualizer');
+			});
+			item.addEventListener('keydown', (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					this.visualizationService.focusNode(link.from, 'plnVisualizer');
+					e.preventDefault();
+				}
 			});
 		}
 	}

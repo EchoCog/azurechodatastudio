@@ -96,13 +96,18 @@ export class MemoryExplorerView extends ViewPane {
 			return;
 		}
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
 		for (const episode of episodes) {
+			const saliencePercent = Math.round(episode.salience * 100);
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.tabIndex = 0;
+			item.setAttribute('aria-label', localize('zonecog.episodeItemLabel', '{0}, salience {1}%', episode.title, saliencePercent));
 			append(item, $('.zonecog-wm-category')).textContent = localize('zonecog.episode', 'Episode');
 			const content = append(item, $('.zonecog-wm-content'));
 			content.textContent = episode.title;
 			content.title = episode.content;
-			append(item, $('.zonecog-wm-relevance')).textContent = `${Math.round(episode.salience * 100)}%`;
+			append(item, $('.zonecog-wm-relevance')).textContent = `${saliencePercent}%`;
 		}
 	}
 
@@ -119,8 +124,14 @@ export class MemoryExplorerView extends ViewPane {
 			return;
 		}
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
 		for (const task of tasks) {
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.tabIndex = 0;
+			item.setAttribute('aria-label', localize('zonecog.taskItemLabel', '{0}, {1}, {2} working memory, {3} episodes',
+				task.description, task.active ? localize('zonecog.activeTask', 'Active') : localize('zonecog.task', 'Task'),
+				task.workingMemoryIds.length, task.episodeIds.length));
 			const badge = append(item, $('.zonecog-wm-category'));
 			badge.textContent = task.active
 				? localize('zonecog.activeTask', 'Active')
@@ -148,12 +159,17 @@ export class MemoryExplorerView extends ViewPane {
 		}
 		const total = this.hypergraphStore.nodeCount();
 		const list = append(section, $('.zonecog-wm-list'));
+		list.setAttribute('role', 'list');
 		const top = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, MAX_NODE_TYPES);
 		for (const [type, count] of top) {
+			const pct = Math.round((count / Math.max(1, total)) * 100);
 			const item = append(list, $('.zonecog-wm-item'));
+			item.setAttribute('role', 'listitem');
+			item.tabIndex = 0;
+			item.setAttribute('aria-label', localize('zonecog.declarativeItemLabel', '{0}, {1} nodes, {2}%', type, count, pct));
 			append(item, $('.zonecog-wm-category')).textContent = type;
 			append(item, $('.zonecog-wm-content')).textContent = localize('zonecog.nodeTypeCount', '{0} nodes', count);
-			append(item, $('.zonecog-wm-relevance')).textContent = `${Math.round((count / Math.max(1, total)) * 100)}%`;
+			append(item, $('.zonecog-wm-relevance')).textContent = `${pct}%`;
 		}
 	}
 
