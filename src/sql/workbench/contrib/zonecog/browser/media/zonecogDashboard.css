@@ -1122,3 +1122,30 @@
 .hc-light .zonecog-stat-value.negative {
 	text-decoration: underline wavy;
 }
+
+/* Focus outlines for all focusable ZoneCog elements in high-contrast themes */
+.hc-black .zonecog-attention-bar:focus,
+.hc-light .zonecog-attention-bar:focus,
+.hc-black .zonecog-memory-item:focus,
+.hc-light .zonecog-memory-item:focus,
+.hc-black .zonecog-aar-agent:focus,
+.hc-light .zonecog-aar-agent:focus,
+.hc-black .zonecog-workflow-item:focus,
+.hc-light .zonecog-workflow-item:focus,
+.hc-black .zonecog-execution-item:focus,
+.hc-light .zonecog-execution-item:focus,
+.hc-black .zonecog-wm-item:focus,
+.hc-light .zonecog-wm-item:focus,
+.hc-black .zonecog-thinking-phase:focus,
+.hc-light .zonecog-thinking-phase:focus,
+.hc-black .zonecog-thinking-recent-item:focus,
+.hc-light .zonecog-thinking-recent-item:focus,
+.hc-black .zonecog-timeline-bar:focus,
+.hc-light .zonecog-timeline-bar:focus,
+.hc-black .zonecog-provenance-hop:focus,
+.hc-light .zonecog-provenance-hop:focus,
+.hc-black .zonecog-dtesn-layer:focus,
+.hc-light .zonecog-dtesn-layer:focus {
+	outline: 2px solid var(--vscode-focusBorder);
+	outline-offset: 1px;
+}
