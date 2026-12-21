@@ -184,7 +184,7 @@ Depth-adaptive: shallow (phases 1,2,11), moderate (1-5,11), deep (all 11).
 - [x] End-to-end integration tests: PLN→HypergraphStore→ECAN, Schema→Loop, Workflow→Analytics
 - [x] Accessibility audit for remaining panel views beyond CognitiveStateView/MembraneHealthView
 - [ ] VS Code Marketplace publication (requires VSCE_PAT/OVSX_PAT secrets)
-- [ ] Documentation: API reference for all 40 service interfaces
+- [x] Documentation: API reference for all 40 service interfaces
 
 ---
 
