@@ -1330,7 +1330,7 @@ suite('Cognitive Pipeline Integration Tests', () => {
 					});
 				}
 
-				const result = graph.plnService.infer();
+				graph.plnService.infer();
 				const totalLinks = graph.hypergraphStore.linkCount();
 				assert.ok(totalLinks > registered,
 					'PLN should derive links over schema-node structure');
